@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace ExcelEditorLibrary.Models
 {
-    public class GreatestHitModel : IHasSearchableFilePath
+    public class GreatestHitModel : IHasSearchableFilePath, IHasRenamableFilePath
     {
         public int Position { get; set; }
         public string BandName { get; set; }
@@ -31,7 +31,7 @@ namespace ExcelEditorLibrary.Models
         /// <summary>
         /// The display name made safe to use as a Windows file name
         /// </summary>
-        public string TargetFilenName
+        public string TargetFileName
         {
             get
             {
