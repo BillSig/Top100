@@ -1,4 +1,5 @@
 ﻿using ExcelEditorLibrary.Abstractions;
+using ExcelEditorLibrary.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,11 +17,25 @@ namespace ExcelEditorLibrary.Models
         public string FilePath { get; set; }
         public bool IsLocked { get; set; }
 
-        public string FullName
+        /// <summary>
+        /// The raw (diplsay) name built from the song's data
+        /// </summary>
+        public string DisplayName
         {
             get
             {
-                return $"{Position} {BandName} - {SongTitle}";
+                return $"{Position:000} {BandName} - {SongTitle}";
+            }
+        }
+
+        /// <summary>
+        /// The display name made safe to use as a Windows file name
+        /// </summary>
+        public string TargetFilenName
+        {
+            get
+            {
+                return FileNameSanitizer.Sanitize(DisplayName);
             }
         }
 
