@@ -128,6 +128,7 @@ Edit `appsettings.json` to customize application behavior:
 - Write: Overwrite Excel file with current `DataTable` state
 - Validation: Row count, header presence, column count
 - Format Support: Auto-detection of `.xls` vs `.xlsx`
+- Update Filepath column of rows based on specified folder that contains audio and video files
 
 #### Data Integrity
 - Position column auto-renumbering on insert/delete
@@ -137,9 +138,10 @@ Edit `appsettings.json` to customize application behavior:
 
 ## 📚 Version History
 
-### v2.0.3 (Current)
-**A file path is associated to Greatest Hit**, so that a link can be made to the actual video file (if provided by the user)
-**Procedure to match filepaths against a preselected folder.** User can now select a folder with music songs and videos and match the name of the songs against the list of Greatest Hits.
+### v2.1.4 (Current)
+**A file path is associated to a Greatest Hit**, so that a link can be made to the actual video file (if provided by the user)
+**Procedure to match filepaths against a preselected folder.** User can now select a folder with music songs and videos and match the name of the songs against the list of Greatest Hits. As a result the filepath is associated with the gretaest hit and it is considered as locked.
+**Rename Greatest Hits**: The user can run a batch procedure that updates the associated file of the Greatest Hits. The procedure runs only for the greatest hits that are associated with a file and are set to Locked.
 
 ### v1.2.0
 **User can update row position of a track**: Editing the row of a row causes affected rows to be updated as well

@@ -16,6 +16,14 @@ namespace ExcelEditorLibrary.Models
         public string FilePath { get; set; }
         public bool IsLocked { get; set; }
 
+        public string FullName
+        {
+            get
+            {
+                return $"{Position} {BandName} - {SongTitle}";
+            }
+        }
+
         public IEnumerable<string> GetSearchTokens()
         {
             return new[] { BandName, SongTitle };
