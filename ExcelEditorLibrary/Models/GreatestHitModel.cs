@@ -18,7 +18,7 @@ namespace ExcelEditorLibrary.Models
         public bool IsLocked { get; set; }
 
         /// <summary>
-        /// The raw (diplsay) name built from the song's data
+        /// The raw (display) name built from the song's data
         /// </summary>
         public string DisplayName
         {

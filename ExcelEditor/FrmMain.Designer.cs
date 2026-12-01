@@ -53,6 +53,7 @@
             lblProgressStatus = new Label();
             grdMain = new DataGridView();
             openFileDialog1 = new OpenFileDialog();
+            btnRenameFiles = new Button();
             pnlTop.SuspendLayout();
             pnlFilter.SuspendLayout();
             pnlMain.SuspendLayout();
@@ -82,6 +83,7 @@
             // 
             // pnlFilter
             // 
+            pnlFilter.Controls.Add(btnRenameFiles);
             pnlFilter.Controls.Add(btnUpdateFilepaths);
             pnlFilter.Controls.Add(btnDelete);
             pnlFilter.Controls.Add(btnAdd);
@@ -324,6 +326,17 @@
             // 
             openFileDialog1.FileName = "dlgOpenFile";
             // 
+            // btnRenameFiles
+            // 
+            btnRenameFiles.Anchor = AnchorStyles.Top;
+            btnRenameFiles.Location = new Point(1091, 76);
+            btnRenameFiles.Name = "btnRenameFiles";
+            btnRenameFiles.Size = new Size(139, 29);
+            btnRenameFiles.TabIndex = 16;
+            btnRenameFiles.Text = "Rename files";
+            btnRenameFiles.UseVisualStyleBackColor = true;
+            btnRenameFiles.Click += btnRenameFiles_Click;
+            // 
             // FrmMain
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -376,5 +389,6 @@
         private Panel pnlProgress;
         private ProgressBar pgbUpdateFilepaths;
         private Label lblProgressStatus;
+        private Button btnRenameFiles;
     }
 }

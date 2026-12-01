@@ -504,7 +504,7 @@ namespace ExcelEditor
 
         private void UpdateUIRow(int rowIndex, bool recordhasChanged)
         {
-             hasUnsavedChanges = recordhasChanged;
+            hasUnsavedChanges = recordhasChanged;
             UpdateButtons(recordhasChanged, false);
             if (recordhasChanged)
             {
@@ -634,8 +634,9 @@ namespace ExcelEditor
             SaveGridToExcel(excelPath, false);
         }
 
-        private void SaveGridToExcel(string excelPath, bool mute)
+        private bool SaveGridToExcel(string excelPath, bool mute)
         {
+            bool result = false;
             if (SaveGridToExcel(excelPath))
             {
                 if (!mute)
@@ -648,7 +649,11 @@ namespace ExcelEditor
                 {
                     row.DefaultCellStyle.BackColor = Color.White;
                 }
+
+                result = true;
             }
+
+            return result;
         }
 
         private void FrmMain_FormClosing(object sender, FormClosingEventArgs e)
@@ -707,6 +712,7 @@ namespace ExcelEditor
             btnAdd.Enabled = !isFirstRun;
             btnDelete.Enabled = !isFirstRun;
             btnUpdateFilepaths.Enabled = !isFirstRun;
+            btnRenameFiles.Enabled = !isFirstRun;
         }
 
         private void UpdateArrows(bool isRowSelected)
@@ -1179,9 +1185,9 @@ namespace ExcelEditor
             // Excel file should be saved before procedure is launched.
             if (hasUnsavedChanges)
             {
-                if (MessageBox.Show("Excel is not saved! It will be saved before the procedure starts!", 
-                    "Excel is not saved", 
-                    MessageBoxButtons.OKCancel, 
+                if (MessageBox.Show("Excel is not saved! It will be saved before the procedure starts!",
+                    "Excel is not saved",
+                    MessageBoxButtons.OKCancel,
                     MessageBoxIcon.Question) == DialogResult.OK)
                 {
                     SaveGridToExcel(excelPath, true);
@@ -1212,7 +1218,7 @@ namespace ExcelEditor
                 return;
             }
 
-            SetUpdateFilepathsUiState(true, matchableItems.Count);
+            SetUpdateFilepathsUiState(true, matchableItems.Count, "Updating file paths...");
 
             // Progress<T> is constructed on the UI thread (inside the click handler, before Task.Run) and it captures the current SynchronizationContext.
             // When Report() is called from the background thread inside FilePathMatcher,
@@ -1239,7 +1245,7 @@ namespace ExcelEditor
             {
                 Log.Error(ex, "Error while updating file paths from folder {Folder}", folderDlg.SelectedPath);
                 MessageBox.Show($"An error occurred while updating file paths: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                SetUpdateFilepathsUiState(false, 0);
+                SetUpdateFilepathsUiState(false, 0, null);
                 return;
             }
 
@@ -1252,7 +1258,7 @@ namespace ExcelEditor
                 hasUnsavedChanges = true;
             }
 
-            SetUpdateFilepathsUiState(false, 0);
+            SetUpdateFilepathsUiState(false, 0, "Updating file paths...");
             UpdateButtons(hasUnsavedChanges, false);
 
             string summary = $"File path update completed.{Environment.NewLine}" +
@@ -1262,13 +1268,13 @@ namespace ExcelEditor
             MessageBox.Show(summary, "Update File Paths", MessageBoxButtons.OK, result.UnmatchedCount > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
         }
 
-        private void SetUpdateFilepathsUiState(bool isRunning, int total)
+        private void SetUpdateFilepathsUiState(bool isRunning, int total, string? statusText)
         {
             pnlProgress.Visible = isRunning;
             pgbUpdateFilepaths.Minimum = 0;
             pgbUpdateFilepaths.Maximum = Math.Max(total, 1);
             pgbUpdateFilepaths.Value = 0;
-            lblProgressStatus.Text = isRunning ? "Updating file paths..." : string.Empty;
+            lblProgressStatus.Text = isRunning ? statusText : string.Empty;
 
             // Prevent other mutating actions while the background operation runs.
             btnOpen.Enabled = !isRunning;
@@ -1281,7 +1287,74 @@ namespace ExcelEditor
             btnMoveUp.Enabled = !isRunning && btnMoveUp.Enabled;
             btnMoveDown.Enabled = !isRunning && btnMoveDown.Enabled;
             btnUpdateFilepaths.Enabled = !isRunning;
+            btnRenameFiles.Enabled = !isRunning;
             grdMain.Enabled = !isRunning;
+        }
+
+        private async void btnRenameFiles_Click(object sender, EventArgs e)
+        {
+            var renamable = greatestHits
+                .Where(h => h.IsLocked && !string.IsNullOrWhiteSpace(h.FilePath))
+                .Cast<IHasRenamableFilePath>()
+                .ToList();
+
+            if (renamable.Count == 0)
+            {
+                MessageBox.Show("There are no locked items with an associated file.", "Nothing to Rename", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            if (MessageBox.Show($"{renamable.Count} file(s) will be renamed on disk and the Excel file will be saved. Continue?",
+                    "Rename Files", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK)
+                return;
+
+            // Excel must be saved before the procedure starts
+            if (hasUnsavedChanges && !SaveGridToExcel(excelPath, true))
+                return;
+
+            SetUpdateFilepathsUiState(true, renamable.Count, "Renaming files...");
+            var progress = new Progress<int>(n =>
+            {
+                pgbUpdateFilepaths.Value = Math.Min(n, pgbUpdateFilepaths.Maximum);
+                lblProgressStatus.Text = $"Renaming files... ({n}/{renamable.Count})";
+            });
+
+            FileRenameResult result;
+            try
+            {
+                var renamer = new FilePathRenamer();
+                result = await Task.Run(() => renamer.RenameFiles(renamable, progress));
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error while renaming files");
+                MessageBox.Show($"An error occurred while renaming files: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                SetUpdateFilepathsUiState(false, 0, null);
+                return;
+            }
+
+            foreach (var failure in result.Failures)
+                Log.Warning("Rename failed: {Failure}", failure);
+
+            RebuildTableFromGreatestHits();
+            grdMain.Refresh();
+
+            // Disk has changed: persist immediately so Excel never points to old names
+            if (result.RenamedCount > 0 && !SaveGridToExcel(excelPath, true))
+            {
+                hasUnsavedChanges = true;
+                MessageBox.Show("Files were renamed but the Excel file could not be saved. Save it before closing!", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+
+            SetUpdateFilepathsUiState(false, 0, "Updating file paths...");
+            UpdateButtons(hasUnsavedChanges, false);
+
+            MessageBox.Show(
+                $"Renamed: {result.RenamedCount}{Environment.NewLine}" +
+                $"Already named correctly: {result.AlreadyNamedCount}{Environment.NewLine}" +
+                $"Failed: {result.Failures.Count} (see log)",
+                "Rename Files", MessageBoxButtons.OK,
+                result.Failures.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
         }
     }
 }
