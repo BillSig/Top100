@@ -824,7 +824,7 @@ namespace ExcelEditor
         // Swap all columns except the first (Position)
         private void SwapRowData(int rowA, int rowB)
         {
-            for (int col = 1; col <= 4; col++)
+            for (int col = 1; col <= 5; col++)
             {
                 var temp = table.Rows[rowA][col];
                 table.Rows[rowA][col] = table.Rows[rowB][col];
@@ -839,16 +839,19 @@ namespace ExcelEditor
             var tempSong = greatestHits[indexA].SongTitle;
             var tempVideo = greatestHits[indexA].VideoLink;
             var tempLocked = greatestHits[indexA].IsLocked;
+            var tempFilePath = greatestHits[indexA].FilePath;
 
             greatestHits[indexA].BandName = greatestHits[indexB].BandName;
             greatestHits[indexA].SongTitle = greatestHits[indexB].SongTitle;
             greatestHits[indexA].VideoLink = greatestHits[indexB].VideoLink;
             greatestHits[indexA].IsLocked = greatestHits[indexB].IsLocked;
+            greatestHits[indexA].FilePath = greatestHits[indexB].FilePath;
 
             greatestHits[indexB].BandName = tempBand;
             greatestHits[indexB].SongTitle = tempSong;
             greatestHits[indexB].VideoLink = tempVideo;
             greatestHits[indexB].IsLocked = tempLocked;
+            greatestHits[indexB].FilePath = tempFilePath;
         }
 
         private void btnFilter_Click(object sender, EventArgs e)
