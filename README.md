@@ -11,7 +11,7 @@ Excel Editor is a desktop application designed to manage a curated list of favor
 
 ## ✨ Features
 
-### Current Version (v2.2.0)
+### Current Version (v2.2.1)
 - ✅ **Full CRUD Operations**: Create, Read, Update, and Delete records
 - ✅ **Row Reordering**: Move songs up/down with visual feedback
 - ✅ **Advanced Filtering**: Filter by band name, song title, and locked status
@@ -32,7 +32,7 @@ Each record contains:
 - **Band Name** (String): Artist or band name
 - **Song Title** (String): Song name
 - **Video Link** (String): URL to video (e.g., YouTube)
-- **Locked** (Boolean): Generic flag indicating if the video has been watched / downloaded / archived or listed for further action. Set automatically when a file is matched to the song.
+- **Locked** (Boolean): Generic flag indicating if the greatest hit row has been locked (correctly up to date). Set automatically to true when a file is matched to the song.
 - **File Path** (String): Full path of the audio/video file linked to the song (optional)
 
 Two names are computed from each record (they are not stored in Excel):
@@ -102,6 +102,7 @@ Edit `appsettings.json` to customize application behavior:
 3. Rows swap positions (Position column remains sequential)
 4. Click **Save file** to save changes
 5. Alternatively, open a row by double clicking on it and change the Position.
+6. When records are reordered, the user needs to perform a "Rename Files" procedure to update the associated filepaths. Check section "Renaming files (Bulk)" for details.
 
 ### Filtering Records
 1. Enter search terms in:
